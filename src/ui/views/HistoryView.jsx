@@ -3,7 +3,7 @@ import MonthPicker from '../components/MonthPicker.jsx';
 import TransactionItem from '../components/TransactionItem.jsx';
 import { selectHistory } from '../../app/selectors.js';
 import { groupByDate } from '../../core/summary.js';
-import { formatRupiah } from '../../core/currency.js';
+import { formatRupiahSigned } from '../../core/currency.js';
 import { monthKeyOf, relativeDayLabel } from '../../core/period.js';
 import { PlusIcon } from '../components/Icons.jsx';
 
@@ -58,11 +58,14 @@ export default function HistoryView() {
                 </h2>
                 <span
                   className={`tabular text-xs font-bold ${
-                    group.net >= 0 ? 'text-income' : 'text-expense'
+                    group.net > 0
+                      ? 'text-income'
+                      : group.net < 0
+                        ? 'text-expense'
+                        : 'text-muted'
                   }`}
                 >
-                  {group.net >= 0 ? '+' : '−'}
-                  {formatRupiah(Math.abs(group.net))}
+                  {formatRupiahSigned(group.net)}
                 </span>
               </div>
               <div className="card divide-y divide-line overflow-hidden">

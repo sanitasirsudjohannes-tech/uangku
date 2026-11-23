@@ -9,7 +9,11 @@ export default function MoneyInput({ value, onChange, error, autoFocus, disabled
   const inputId = useId();
 
   const handleChange = (event) => {
-    const digits = event.target.value.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
+    // 16 digit = batas aman untuk MAX_AMOUNT (1.000.000.000.000.000).
+    const digits = event.target.value
+      .replace(/[^\d]/g, '')
+      .replace(/^0+(?=\d)/, '')
+      .slice(0, 16);
     onChange(digits);
   };
 

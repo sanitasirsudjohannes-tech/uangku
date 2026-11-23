@@ -52,6 +52,23 @@ test('validasi menolak nominal nol, negatif, dan desimal', () => {
   }
 });
 
+test('validasi menolak string nominal yang tidak murni digit', () => {
+  for (const amount of ['12abc', '1500.9', '1.500.000', ' ']) {
+    const result = validateTransactionInput({ ...baseInput, amount });
+    assert.equal(result.ok, false, `amount ${amount} seharusnya ditolak`);
+    assert.ok(result.errors.amount);
+  }
+});
+
+test('validasi memakai pesan khusus untuk nominal di atas batas', () => {
+  const tooLarge = validateTransactionInput({ ...baseInput, amount: 1_000_000_000_000_001 });
+  assert.equal(tooLarge.ok, false);
+  assert.match(tooLarge.errors.amount, /terlalu besar/i);
+
+  const max = validateTransactionInput({ ...baseInput, amount: 1_000_000_000_000_000 });
+  assert.equal(max.ok, true);
+});
+
 test('validasi menerima nominal berbentuk string angka', () => {
   const result = validateTransactionInput({ ...baseInput, amount: '15000' });
   assert.equal(result.ok, true);

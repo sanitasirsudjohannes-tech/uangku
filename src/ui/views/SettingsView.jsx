@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { useApp, useAppState } from '../context.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { formatBytes } from '../../data/storage.js';
-import { formatRupiah } from '../../core/currency.js';
 import {
   backupReminder,
   downloadText,

@@ -15,7 +15,7 @@ test('formatRupiah memakai pemisah ribuan dan awalan Rp', () => {
   assert.equal(formatRupiah(0), 'Rp0');
   assert.equal(formatRupiah(1500), 'Rp1.500');
   assert.equal(formatRupiah(1500000), 'Rp1.500.000');
-  assert.equal(formatRupiah(-25000), '-Rp25.000');
+  assert.equal(formatRupiah(-25000), '−Rp25.000');
 });
 
 test('formatRupiah aman untuk nilai tidak valid', () => {
@@ -35,6 +35,19 @@ test('formatRupiahCompact meringkas angka besar', () => {
   assert.equal(formatRupiahCompact(1500), 'Rp1,5 rb');
   assert.equal(formatRupiahCompact(1250000), 'Rp1,3 jt');
   assert.equal(formatRupiahCompact(2000000000), 'Rp2 M');
+});
+
+test('formatRupiahCompact mempromosikan satuan saat pembulatan mencapai 1000', () => {
+  assert.equal(formatRupiahCompact(999999), 'Rp1 jt');
+  assert.equal(formatRupiahCompact(999950), 'Rp1 jt');
+  assert.equal(formatRupiahCompact(999999999), 'Rp1 M');
+  assert.equal(formatRupiahCompact(999999999999), 'Rp1 T');
+});
+
+test('formatRupiahCompact mempertahankan tanda negatif', () => {
+  assert.equal(formatRupiahCompact(-1500000), '−Rp1,5 jt');
+  assert.equal(formatRupiahCompact(-500), '−Rp500');
+  assert.equal(formatRupiahCompact(-999999), '−Rp1 jt');
 });
 
 test('groupDigits hanya mengelompokkan angka', () => {
@@ -71,4 +84,9 @@ test('formatAmountInput merapikan ketikan tanpa mengubah nilainya', () => {
   assert.equal(formatAmountInput('0015000'), '15.000');
   assert.equal(formatAmountInput('1.5'), '15');
   assert.equal(parseRupiah(formatAmountInput('0015000')), 15000);
+});
+
+test('formatAmountInput tidak mengelompokkan angka di atas batas aman', () => {
+  assert.equal(formatAmountInput('9999999999999999'), '9999999999999999');
+  assert.equal(formatAmountInput('12345678901234567890'), '12345678901234567890');
 });

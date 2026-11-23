@@ -3,7 +3,7 @@
  * Tidak menyentuh DOM, storage, atau jam sistem — semuanya disuntikkan
  * dari luar supaya bisa diuji secara deterministik.
  */
-import { isIntegerRupiah } from './currency.js';
+import { formatRupiah, isIntegerRupiah, MAX_AMOUNT } from './currency.js';
 import { isValidISODate, monthKeyOf } from './period.js';
 
 export const TYPES = Object.freeze({ INCOME: 'income', EXPENSE: 'expense' });
@@ -17,6 +17,22 @@ export const NOTE_MAX = 200;
 
 const EDITABLE_FIELDS = ['type', 'amount', 'categoryId', 'note', 'date'];
 
+/** String nominal hanya boleh berisi digit; selain itu dianggap tidak valid. */
+function parseAmount(value) {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^\d+$/.test(trimmed)) return Number.NaN;
+  return Number(trimmed);
+}
+
+function amountError(amount) {
+  if (amount === 0 || amount === null || amount === undefined) return 'Nominal wajib diisi.';
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) return 'Nominal tidak valid.';
+  if (amount > MAX_AMOUNT) return `Nominal terlalu besar (maks ${formatRupiah(MAX_AMOUNT)}).`;
+  return 'Nominal harus bilangan bulat lebih dari nol.';
+}
+
 /**
  * Memvalidasi input mentah dari form.
  * @returns {{ ok: boolean, errors: Record<string,string>, value: object }}
@@ -29,12 +45,9 @@ export function validateTransactionInput(input = {}) {
     errors.type = 'Jenis transaksi tidak dikenal.';
   }
 
-  const amount =
-    typeof input.amount === 'string' ? Number.parseInt(input.amount, 10) : input.amount;
+  const amount = parseAmount(input.amount);
   if (!isIntegerRupiah(amount)) {
-    errors.amount = amount === 0 || amount === null || amount === undefined
-      ? 'Nominal wajib diisi.'
-      : 'Nominal harus bilangan bulat lebih dari nol.';
+    errors.amount = amountError(amount);
   }
 
   const categoryId = typeof input.categoryId === 'string' ? input.categoryId.trim() : '';

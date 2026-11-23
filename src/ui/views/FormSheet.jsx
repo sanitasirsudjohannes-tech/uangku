@@ -82,7 +82,7 @@ export default function FormSheet({ form }) {
 
     const candidate = {
       type: draft.type,
-      amount: draft.amount ? Number(draft.amount) : 0,
+      amount: draft.amount ? draft.amount : 0,
       categoryId: draft.categoryId,
       date: draft.date,
       note: draft.note,
